@@ -110,12 +110,44 @@ export const verifyPayment = async (body) => {
   }
 };
 
+const getSafeRazorpayErrorDetails = (error) => {
+  if (error instanceof Error) return error.message;
+  if (typeof error !== 'object' || error === null) return 'Unknown error';
+
+  const providerError =
+    'error' in error && typeof error.error === 'object' && error.error !== null
+      ? error.error
+      : undefined;
+  const details = [
+    'statusCode' in error && typeof error.statusCode === 'number'
+      ? `status=${error.statusCode}`
+      : undefined,
+    providerError && 'code' in providerError && typeof providerError.code === 'string'
+      ? `code=${providerError.code}`
+      : undefined,
+    providerError && 'description' in providerError && typeof providerError.description === 'string'
+      ? `description=${providerError.description.slice(0, 240)}`
+      : undefined,
+    providerError && 'source' in providerError && typeof providerError.source === 'string'
+      ? `source=${providerError.source}`
+      : undefined,
+    providerError && 'step' in providerError && typeof providerError.step === 'string'
+      ? `step=${providerError.step}`
+      : undefined,
+    providerError && 'reason' in providerError && typeof providerError.reason === 'string'
+      ? `reason=${providerError.reason}`
+      : undefined,
+  ].filter(Boolean);
+
+  return details.length > 0 ? details.join(' ') : 'Unknown error';
+};
+
 export const getPaymentErrorResponse = (error, operation) => {
   if (error instanceof PaymentServiceError) {
     return { statusCode: error.statusCode, message: error.message };
   }
 
-  console.error(`Razorpay ${operation} failed:`, error instanceof Error ? error.message : 'Unknown error');
+  console.error(`Razorpay ${operation} failed:`, getSafeRazorpayErrorDetails(error));
   return {
     statusCode: 502,
     message: operation === 'order creation'
