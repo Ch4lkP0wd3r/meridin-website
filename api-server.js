@@ -1,15 +1,17 @@
-import crypto from 'node:crypto';
 import { createServer as createHttpServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
-import Razorpay from 'razorpay';
 import 'dotenv/config';
+import {
+  createPaymentOrder,
+  getPaymentErrorResponse,
+  verifyPayment,
+} from './payment-service.js';
 
 const app = express();
 const projectDirectory = path.dirname(fileURLToPath(import.meta.url));
-const paymentCatalog = JSON.parse(readFileSync(new URL('./payment-catalog.json', import.meta.url), 'utf8'));
 const isProduction = process.env.NODE_ENV === 'production' || process.argv.includes('--production');
 const port = Number(process.env.PORT) || 6767;
 
@@ -27,119 +29,23 @@ app.get('/api/geo', (req, res) => {
   return res.json({ countryCode });
 });
 
-let razorpay;
-const getRazorpay = () => {
-  const keyId = process.env.RAZORPAY_KEY_ID?.trim();
-  const keySecret = process.env.RAZORPAY_KEY_SECRET?.trim();
-  if (!keyId || !keySecret) {
-    throw new Error('Razorpay is not configured. Add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET to .env.');
-  }
-
-  razorpay ??= new Razorpay({ key_id: keyId, key_secret: keySecret });
-  return razorpay;
-};
-
-const getFixedPricePlan = (planId) => {
-  if (typeof planId !== 'string') return undefined;
-  const plan = paymentCatalog[planId];
-  return plan && Number.isSafeInteger(plan.checkoutDepositPaise) && plan.checkoutDepositPaise >= 100
-    ? plan
-    : undefined;
-};
-
 app.post('/api/create-order', async (req, res) => {
-  const planId = req.body?.plan_id;
-  const plan = getFixedPricePlan(planId);
-  if (!plan) {
-    return res.status(400).json({ error: 'Choose a supported fixed-price service.' });
-  }
-
   try {
-    const client = getRazorpay();
-    const order = await client.orders.create({
-      amount: plan.checkoutDepositPaise,
-      currency: 'INR',
-      receipt: `meridin_${crypto.randomUUID().replaceAll('-', '').slice(0, 20)}`,
-      notes: { plan_id: planId },
-    });
-
-    return res.json({
-      order_id: order.id,
-      amount: order.amount,
-      currency: order.currency,
-      key_id: process.env.RAZORPAY_KEY_ID.trim(),
-      plan_name: plan.name,
-    });
+    const order = await createPaymentOrder(req.body?.plan_id);
+    return res.json(order);
   } catch (error) {
-    console.error('Razorpay order creation failed:', error instanceof Error ? error.message : 'Unknown error');
-    const notConfigured = error instanceof Error && error.message.startsWith('Razorpay is not configured');
-    return res.status(notConfigured ? 503 : 502).json({
-      error: notConfigured
-        ? 'Online payments are not configured yet. Please contact us to arrange payment.'
-        : 'Could not start payment checkout. Please try again or contact us.',
-    });
+    const response = getPaymentErrorResponse(error, 'order creation');
+    return res.status(response.statusCode).json({ error: response.message });
   }
 });
 
 app.post('/api/verify-payment', async (req, res) => {
-  const { razorpay_order_id, razorpay_payment_id, razorpay_signature, plan_id } = req.body ?? {};
-  if (
-    typeof razorpay_order_id !== 'string' ||
-    typeof razorpay_payment_id !== 'string' ||
-    typeof razorpay_signature !== 'string' ||
-    !/^[a-f\d]{64}$/i.test(razorpay_signature)
-  ) {
-    return res.status(400).json({ error: 'Payment verification details are invalid.' });
-  }
-
-  const plan = getFixedPricePlan(plan_id);
-  if (!plan) {
-    return res.status(400).json({ error: 'The service for this payment could not be verified.' });
-  }
-
   try {
-    const client = getRazorpay();
-    const expectedSignature = crypto
-      .createHmac('sha256', process.env.RAZORPAY_KEY_SECRET.trim())
-      .update(`${razorpay_order_id}|${razorpay_payment_id}`)
-      .digest();
-    const receivedSignature = Buffer.from(razorpay_signature, 'hex');
-
-    if (
-      receivedSignature.length !== expectedSignature.length ||
-      !crypto.timingSafeEqual(expectedSignature, receivedSignature)
-    ) {
-      return res.status(400).json({ error: 'Payment signature verification failed.' });
-    }
-
-    const [order, payment] = await Promise.all([
-      client.orders.fetch(razorpay_order_id),
-      client.payments.fetch(razorpay_payment_id),
-    ]);
-
-    const validPayment =
-      order.id === razorpay_order_id &&
-      order.notes?.plan_id === plan_id &&
-      order.amount === plan.checkoutDepositPaise &&
-      order.currency === 'INR' &&
-      payment.order_id === order.id &&
-      payment.amount === order.amount &&
-      payment.currency === order.currency &&
-      payment.status === 'captured';
-
-    if (!validPayment) {
-      return res.status(400).json({ error: 'Payment is not captured or does not match this service.' });
-    }
-
+    await verifyPayment(req.body);
     return res.json({ success: true });
   } catch (error) {
-    console.error('Razorpay payment verification failed:', error instanceof Error ? error.message : 'Unknown error');
-    const notConfigured = error instanceof Error && error.message.startsWith('Razorpay is not configured');
-    return res.status(notConfigured ? 503 : 502).json({
-      error: notConfigured
-        ? 'Online payments are not configured yet. Please contact us to arrange payment.'
-        : 'Could not verify payment with Razorpay. Please contact us before retrying.',
-    });
+    const response = getPaymentErrorResponse(error, 'payment verification');
+    return res.status(response.statusCode).json({ error: response.message });
   }
 });
 

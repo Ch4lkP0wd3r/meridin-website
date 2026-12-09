@@ -46,6 +46,37 @@ interface RazorpayOptions {
   modal: { ondismiss: () => void };
 }
 
+const isRazorpayOrder = (value: unknown): value is RazorpayOrder =>
+  typeof value === 'object' &&
+  value !== null &&
+  'order_id' in value &&
+  typeof value.order_id === 'string' &&
+  'amount' in value &&
+  typeof value.amount === 'number' &&
+  'currency' in value &&
+  typeof value.currency === 'string' &&
+  'key_id' in value &&
+  typeof value.key_id === 'string' &&
+  'plan_name' in value &&
+  typeof value.plan_name === 'string';
+
+const getApiError = (value: unknown, fallback: string) =>
+  typeof value === 'object' &&
+  value !== null &&
+  'error' in value &&
+  typeof value.error === 'string'
+    ? value.error
+    : fallback;
+
+const readApiResponse = async (response: Response): Promise<unknown> => {
+  const body = await response.text();
+  try {
+    return JSON.parse(body) as unknown;
+  } catch {
+    throw new Error(`Payment service returned an unexpected response (HTTP ${response.status}). Please try again later.`);
+  }
+};
+
 declare global {
   interface Window {
     Razorpay?: new (options: RazorpayOptions) => {
@@ -77,12 +108,12 @@ export const RazorpayCheckout: React.FC<RazorpayCheckoutProps> = ({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ plan_id: planId }),
       });
-      const orderData = await orderResponse.json() as RazorpayOrder | { error?: string };
+      const orderData: unknown = await readApiResponse(orderResponse);
       if (!orderResponse.ok) {
-        const message = 'error' in orderData && orderData.error
-          ? orderData.error
-          : 'Could not create payment order.';
-        throw new Error(message);
+        throw new Error(getApiError(orderData, 'Could not create payment order.'));
+      }
+      if (!isRazorpayOrder(orderData)) {
+        throw new Error('Payment service returned invalid order details. Please try again later.');
       }
 
       await loadRazorpayScript();
@@ -90,14 +121,13 @@ export const RazorpayCheckout: React.FC<RazorpayCheckoutProps> = ({
         throw new Error('Razorpay Checkout could not be loaded. Please try again.');
       }
 
-      const order = orderData as RazorpayOrder;
       const checkout = new window.Razorpay({
-        key: order.key_id,
-        amount: order.amount,
-        currency: order.currency,
+        key: orderData.key_id,
+        amount: orderData.amount,
+        currency: orderData.currency,
         name: 'Meridin & Co.',
-        description: `${order.plan_name} — 50% upfront deposit`,
-        order_id: order.order_id,
+        description: `${orderData.plan_name} — 50% upfront deposit`,
+        order_id: orderData.order_id,
         handler: async (paymentDetails) => {
           try {
             const verificationResponse = await fetch('/api/verify-payment', {
@@ -105,9 +135,17 @@ export const RazorpayCheckout: React.FC<RazorpayCheckoutProps> = ({
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ ...paymentDetails, plan_id: planId }),
             });
-            const verification = await verificationResponse.json() as { success?: boolean; error?: string };
-            if (!verificationResponse.ok || !verification.success) {
-              throw new Error(verification.error || 'Payment could not be verified. Please contact us before retrying.');
+            const verification: unknown = await readApiResponse(verificationResponse);
+            const succeeded =
+              typeof verification === 'object' &&
+              verification !== null &&
+              'success' in verification &&
+              verification.success === true;
+            if (!verificationResponse.ok || !succeeded) {
+              throw new Error(getApiError(
+                verification,
+                'Payment could not be verified. Please contact us before retrying.',
+              ));
             }
 
             setIsSuccess(true);
