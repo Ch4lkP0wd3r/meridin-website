@@ -1,0 +1,31 @@
+{
+  "scan": {
+    "name": "Scan",
+    "indiaAmountPaise": 499900,
+    "internationalPrice": "$79",
+    "checkoutDepositPaise": 249950
+  },
+  "audit-fix": {
+    "name": "Audit + Fix",
+    "indiaAmountPaise": 1999900,
+    "internationalPrice": "$349",
+    "checkoutDepositPaise": 999950
+  },
+  "secure-clean-up": {
+    "name": "Secure & Clean-up",
+    "indiaAmountPaise": 4499900,
+    "internationalPrice": "From $799",
+    "checkoutDepositPaise": null
+  },
+  "monthly-care": {
+    "name": "Monthly Care",
+    "indiaAmountPaise": 999900,
+    "internationalPrice": "$149 / month",
+    "checkoutDepositPaise": null
+  },
+  "privacy-checkup": {
+    "indiaMinPaise": 399900,
+    "indiaMaxPaise": 999900,
+    "internationalPrice": "About $49–$119"
+  }
+}

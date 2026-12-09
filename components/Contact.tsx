@@ -43,7 +43,7 @@ export const Contact: React.FC = () => {
             </div>
 
             <p className="text-[#888] font-light text-lg md:text-xl leading-relaxed max-w-sm mx-auto lg:mx-0 italic">
-              "We provide high-impact security solutions for high-stakes environments. Professionalism and discretion are our core values."
+              "Practical website security audits and hardening, with clear scope, reporting and next steps."
             </p>
 
             <div className="space-y-8 md:space-y-10 pt-8 md:pt-10 border-t border-white/5">

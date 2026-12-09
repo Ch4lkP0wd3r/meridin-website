@@ -2,7 +2,7 @@
 import { supabase } from './supabase';
 
 /**
- * Meridin & Co.™ Fulfillment Service
+ * Meridin & Co. Fulfillment Service
  * Handles post-payment actions like database updates and automated emails.
  */
 

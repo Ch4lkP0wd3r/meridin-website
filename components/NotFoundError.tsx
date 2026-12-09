@@ -46,7 +46,7 @@ export const NotFoundError: React.FC<NotFoundErrorProps> = ({ onNavigate }) => {
             </div>
 
             <div className="absolute bottom-12 left-1/2 -translate-x-1/2 opacity-10">
-                <p className="text-[8px] font-bold uppercase tracking-[0.8em] text-white">Meridin & Co<sup>™</sup> Secure Layer</p>
+                <p className="text-[8px] font-bold uppercase tracking-[0.8em] text-white">Meridin &amp; Co. Secure Layer</p>
             </div>
         </section>
     );

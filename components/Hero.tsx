@@ -88,7 +88,7 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate }) => {
           transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
         >
           <h1 className="font-serif-luxury text-5xl sm:text-6xl md:text-7xl lg:text-8xl tracking-tighter text-white leading-[0.9] drop-shadow-2xl">
-            Meridin & Co<sup>™</sup>
+            Meridin &amp; Co.
           </h1>
         </motion.div>
 
@@ -98,7 +98,7 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate }) => {
           transition={{ duration: 1.2, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
           className="text-xl md:text-3xl lg:text-4xl text-[#888] font-light tracking-tight max-w-4xl mx-auto leading-snug italic"
         >
-          Tailored Cyber Intelligence for <span className="text-white font-normal not-italic underline decoration-white/20 underline-offset-8">Every Business</span>
+          Your website, <span className="text-white font-normal not-italic underline decoration-white/20 underline-offset-8">audited and secured.</span>
         </motion.p>
 
         <motion.div
@@ -112,14 +112,14 @@ export const Hero: React.FC<HeroProps> = ({ onNavigate }) => {
             className="pill-button px-10 py-5 inline-block"
             onClick={(e) => { e.preventDefault(); onNavigate('free-report'); }}
           >
-            Get Free Security Audit
+            Book a Free 15-Minute Call
           </a>
           <a
             href="/pricing"
             className="text-[10px] md:text-[11px] font-bold uppercase tracking-[0.6em] text-white/30 hover:text-white transition-all duration-700 underline underline-offset-[16px] decoration-white/10 hover:decoration-white inline-block"
             onClick={(e) => { e.preventDefault(); onNavigate('pricing'); }}
           >
-            Monthly Support
+            See Pricing
           </a>
         </motion.div>
 

@@ -20,19 +20,19 @@ export const HomeSections: React.FC<HomeSectionsProps> = ({ onNavigate }) => {
             className="space-y-8 md:space-y-12"
           >
             <div className="space-y-3">
-              <h3 className="font-serif-luxury text-2xl md:text-4xl text-white tracking-tight">Meridin & Co<sup>™</sup></h3>
+              <h3 className="font-serif-luxury text-2xl md:text-4xl text-white tracking-tight">Meridin &amp; Co.</h3>
               <div className="h-[1px] w-16 bg-white/20" />
-              <p className="text-lg md:text-xl font-medium text-[#666] tracking-tight">Intelligence Oversight</p>
+              <p className="text-lg md:text-xl font-medium text-[#666] tracking-tight">Website Security</p>
             </div>
 
             <div className="space-y-6 md:space-y-8 text-base md:text-xl text-[#aaa] font-light leading-relaxed max-w-lg">
-              <p>Guiding the world’s most discerning leaders, Meridin & Co™ is the epitome of luxury cyber-intelligence. Each engagement delivers assured confidentiality and precision.</p>
-              <p>Our team, operating globally, deliver proactive, confidential threat intelligence and mitigation, designed for high-net-worth circles and ambitious professionals.</p>
+              <p>Meridin &amp; Co. provides security audits and practical hardening for startups, freelancers, small businesses and AI-built websites.</p>
+              <p>Each engagement begins with a clear scope and written permission. Findings are explained in plain language, with remediation available where agreed.</p>
             </div>
 
             <div className="pt-4 group">
-              <p className="font-serif-luxury italic text-xl md:text-2xl text-white group-hover:pl-4 transition-all duration-500">Dhairya Singh</p>
-              <p className="text-[9px] md:text-[10px] font-bold text-[#555] uppercase tracking-intel mt-2">Founder & CEO, Meridin & Co<sup>™</sup></p>
+              <p className="font-serif-luxury italic text-xl md:text-2xl text-white group-hover:pl-4 transition-all duration-500">Founder profile pending</p>
+              <p className="text-[9px] md:text-[10px] font-bold text-[#555] uppercase tracking-intel mt-2">Founder details to be supplied by the owner</p>
             </div>
           </motion.div>
 
@@ -157,14 +157,8 @@ export const HomeSections: React.FC<HomeSectionsProps> = ({ onNavigate }) => {
             className="relative group"
           >
             <div className="p-8 md:p-12 bg-[#050505] border border-white/5 rounded-[2.5rem] shadow-[0_30px_80px_rgba(0,0,0,0.6)] space-y-8 text-left">
-              <h3 className="font-serif-luxury text-xl md:text-2xl text-white italic">"Meridin turned our security from a liability into a professional advantage. Every freelancer needs this."</h3>
-              <div className="flex items-center gap-4 border-t border-white/5 pt-8">
-                <div className="w-10 h-10 rounded-full bg-white/5 border border-white/10" />
-                <div>
-                  <p className="text-white text-[10px] font-bold uppercase tracking-widest">Marcus Chen</p>
-                  <p className="text-zinc-600 text-[8px] uppercase tracking-widest leading-none">Fintech Consultant</p>
-                </div>
-              </div>
+              <h3 className="font-serif-luxury text-xl md:text-2xl text-white italic">A useful security review ends with practical next steps.</h3>
+              <p className="text-zinc-500 text-sm leading-relaxed">Reports prioritize findings, explain their impact and record agreed fixes and retest results.</p>
             </div>
           </motion.div>
         </div>
@@ -249,7 +243,7 @@ export const HomeSections: React.FC<HomeSectionsProps> = ({ onNavigate }) => {
             >
               Get Free Exposure Report
             </a>
-            <p className="text-[8px] text-zinc-800 uppercase tracking-[0.4em] mt-8">Professional Review • 24hr Turnaround</p>
+            <p className="text-[8px] text-zinc-800 uppercase tracking-[0.4em] mt-8">Free scoping call • Written scope before testing</p>
           </div>
         </motion.div>
       </section>

@@ -1,12 +1,13 @@
 {
-  "name": "meridin-&-co™-|-cyber-intelligence",
+  "name": "meridin-co-website",
   "private": true,
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "node api-server.js",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "node api-server.js --production",
+    "start": "node api-server.js --production"
   },
   "dependencies": {
     "@google/genai": "^1.38.0",
@@ -21,8 +22,11 @@
     "react-dom": "^19.2.3"
   },
   "devDependencies": {
+    "autoprefixer": "^10.4.21",
     "@types/node": "^22.14.0",
     "@vitejs/plugin-react": "^5.0.0",
+    "postcss": "^8.5.6",
+    "tailwindcss": "^3.4.17",
     "gh": "^2.8.9",
     "lighthouse": "^13.6.0",
     "playwright": "^1.65.0",

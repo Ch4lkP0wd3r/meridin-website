@@ -1,183 +1,204 @@
 import React, { useState } from 'react';
 
+interface RazorpayPaymentDetails {
+  razorpay_payment_id: string;
+  razorpay_order_id: string;
+  razorpay_signature: string;
+}
+
 interface RazorpayCheckoutProps {
-  amount?: number; // in paise (e.g., 5000 = 50 INR)
-  currency?: string;
-  description?: string;
-  onPaymentSuccess?: (paymentDetails: {
-    razorpay_payment_id: string;
-    razorpay_order_id: string;
-    razorpay_signature: string;
-  }) => void;
+  planId: string;
+  buttonText?: string;
+  onPaymentSuccess?: (paymentDetails: RazorpayPaymentDetails) => void;
   onPaymentError?: (error: string) => void;
   onPaymentCancel?: () => void;
-  buttonText?: string;
-  loadingText?: string;
+}
+
+interface RazorpayOrder {
+  order_id: string;
+  amount: number;
+  currency: string;
+  key_id: string;
+  plan_name: string;
+}
+
+interface RazorpayOptions {
+  key: string;
+  amount: number;
+  currency: string;
+  name: string;
+  description: string;
+  order_id: string;
+  handler: (response: RazorpayPaymentDetails) => void;
+  config: {
+    display: {
+      blocks: {
+        cards: {
+          name: string;
+          instruments: { method: 'card' }[];
+        };
+      };
+      sequence: string[];
+      preferences: { show_default_blocks: boolean };
+    };
+  };
+  theme: { color: string };
+  modal: { ondismiss: () => void };
 }
 
 declare global {
   interface Window {
-    Razorpay?: new (options: object) => {
+    Razorpay?: new (options: RazorpayOptions) => {
       open: () => void;
-      on: (event: string, callback: (data: any) => void) => void;
+      on: (event: 'payment.failed', callback: (response: { error?: { description?: string } }) => void) => void;
     };
   }
 }
 
 export const RazorpayCheckout: React.FC<RazorpayCheckoutProps> = ({
-  amount = 5000,
-  currency = 'INR',
-  description = 'Payment for services',
+  planId,
   onPaymentSuccess,
   onPaymentError,
   onPaymentCancel,
-  buttonText = 'Pay Now',
-  loadingText = 'Processing...',
+  buttonText = 'Pay 50% deposit',
 }) => {
   const [isLoading, setIsLoading] = useState(false);
-  const [orderId, setOrderId] = useState<string | null>(null);
-
-  const createOrder = async (): Promise<string> => {
-    const response = await fetch('/api/create-order', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ amount, currency }),
-    });
-
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.error || 'Failed to create order');
-    }
-
-    const data = await response.json();
-    setOrderId(data.order_id);
-    return data.order_id;
-  };
-
-  const verifyPayment = async (paymentDetails: {
-    razorpay_payment_id: string;
-    razorpay_order_id: string;
-    razorpay_signature: string;
-  }): Promise<boolean> => {
-    const response = await fetch('/api/verify-payment', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(paymentDetails),
-    });
-
-    const data = await response.json();
-    return response.ok && data.success;
-  };
+  const [status, setStatus] = useState('');
+  const [isSuccess, setIsSuccess] = useState(false);
 
   const handlePayment = async () => {
     setIsLoading(true);
+    setStatus('');
+    setIsSuccess(false);
 
     try {
-      // Create order first
-      await createOrder();
-
-      // Load Razorpay script
-      await loadRazorpayScript();
-
-      if (!window.Razorpay) {
-        throw new Error('Razorpay SDK failed to load');
+      const orderResponse = await fetch('/api/create-order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ plan_id: planId }),
+      });
+      const orderData = await orderResponse.json() as RazorpayOrder | { error?: string };
+      if (!orderResponse.ok) {
+        const message = 'error' in orderData && orderData.error
+          ? orderData.error
+          : 'Could not create payment order.';
+        throw new Error(message);
       }
 
-      const options = {
-        key_id: import.meta.env.VITE_RAZORPAY_KEY_ID || process.env.VITE_RAZORPAY_KEY_ID,
-        amount,
-        currency,
-        name: 'Meridin & Co™',
-        description,
-        order_id: orderId,
-        handler: async (response: {
-          razorpay_payment_id: string;
-          razorpay_order_id: string;
-          razorpay_signature: string;
-        }) => {
+      await loadRazorpayScript();
+      if (!window.Razorpay) {
+        throw new Error('Razorpay Checkout could not be loaded. Please try again.');
+      }
+
+      const order = orderData as RazorpayOrder;
+      const checkout = new window.Razorpay({
+        key: order.key_id,
+        amount: order.amount,
+        currency: order.currency,
+        name: 'Meridin & Co.',
+        description: `${order.plan_name} — 50% upfront deposit`,
+        order_id: order.order_id,
+        handler: async (paymentDetails) => {
           try {
-            const verified = await verifyPayment(response);
-            if (verified) {
-              onPaymentSuccess?.(response);
-            } else {
-              onPaymentError?.('Payment verification failed. Please try again.');
+            const verificationResponse = await fetch('/api/verify-payment', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ ...paymentDetails, plan_id: planId }),
+            });
+            const verification = await verificationResponse.json() as { success?: boolean; error?: string };
+            if (!verificationResponse.ok || !verification.success) {
+              throw new Error(verification.error || 'Payment could not be verified. Please contact us before retrying.');
             }
+
+            setIsSuccess(true);
+            setStatus('Payment verified. We will confirm your written scope before work begins.');
+            onPaymentSuccess?.(paymentDetails);
           } catch (error) {
-            onPaymentError?.('Payment verification failed. Please try again.');
-          }
-          setIsLoading(false);
-        },
-        prefill: {
-          name: '',
-          email: '',
-          contact: '',
-        },
-        theme: {
-          color: '#000000',
-        },
-        modal: {
-          ondismiss: () => {
-            onPaymentCancel?.();
+            const message = error instanceof Error ? error.message : 'Payment verification failed.';
+            setStatus(message);
+            onPaymentError?.(message);
+          } finally {
             setIsLoading(false);
+          }
+        },
+        config: {
+          display: {
+            blocks: {
+              cards: {
+                name: 'Pay by Card',
+                instruments: [{ method: 'card' }],
+              },
+            },
+            sequence: ['block.cards'],
+            preferences: { show_default_blocks: true },
           },
         },
-      };
-
-      const razorpay = new window.Razorpay(options);
-      razorpay.open();
-
-      // Handle payment failed event
-      razorpay.on('payment.failed', (response: any) => {
-        onPaymentError?.(response.error?.description || 'Payment failed. Please try again.');
-        setIsLoading(false);
+        theme: { color: '#ffffff' },
+        modal: {
+          ondismiss: () => {
+            setIsLoading(false);
+            setStatus('Checkout closed. No payment confirmation was received.');
+            onPaymentCancel?.();
+          },
+        },
       });
+
+      checkout.on('payment.failed', (response) => {
+        const message = response.error?.description || 'Payment failed. Please try again.';
+        setIsLoading(false);
+        setStatus(message);
+        onPaymentError?.(message);
+      });
+      checkout.open();
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Failed to initiate payment';
-      onPaymentError?.(errorMessage);
+      const message = error instanceof Error ? error.message : 'Could not start checkout.';
       setIsLoading(false);
+      setStatus(message);
+      onPaymentError?.(message);
     }
   };
 
-  const loadRazorpayScript = (): Promise<void> => {
-    return new Promise((resolve, reject) => {
-      if (window.Razorpay) {
-        resolve();
-        return;
-      }
-
-      const script = document.createElement('script');
-      script.src = 'https://checkout.razorpay.com/v1/checkout.js';
-      script.async = true;
-      script.onload = () => resolve();
-      script.onerror = () => reject(new Error('Failed to load Razorpay SDK'));
-      document.body.appendChild(script);
-    });
-  };
-
   return (
-    <button
-      onClick={handlePayment}
-      disabled={isLoading}
-      className={`
-        w-full py-4 md:py-6 rounded-2xl text-[10px] md:text-[11px] font-bold tracking-[0.4em] uppercase
-        transition-all duration-500 overflow-hidden relative
-        ${isLoading 
-          ? 'bg-white/30 text-white/50 cursor-not-allowed' 
-          : 'bg-white text-black hover:bg-white/90'
-        }
-      `}
-    >
-      <span className={`transition-all duration-500 block ${isLoading ? 'opacity-0' : 'opacity-100'}`}>
-        {isLoading ? loadingText : buttonText}
-      </span>
-      <span className={`absolute inset-0 flex items-center justify-center transition-all duration-500 ${isLoading ? 'opacity-100' : 'opacity-0'}`}>
-        {isLoading ? (
-          <svg className="animate-spin h-5 w-5 text-black" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-          </svg>
-        ) : null}
-      </span>
-    </button>
+    <div>
+      <button
+        type="button"
+        onClick={handlePayment}
+        disabled={isLoading}
+        className={`w-full rounded-full py-3 text-[9px] font-bold uppercase tracking-[0.2em] transition-colors ${
+          isLoading
+            ? 'cursor-wait bg-white/20 text-white/50'
+            : 'border border-white/15 text-white hover:bg-white/10'
+        }`}
+      >
+        {isLoading ? 'Processing…' : buttonText}
+      </button>
+      {status && (
+        <p role="status" className={`mt-3 text-xs leading-relaxed ${isSuccess ? 'text-emerald-300' : 'text-zinc-400'}`}>
+          {status}
+        </p>
+      )}
+    </div>
   );
 };
+
+const loadRazorpayScript = (): Promise<void> => new Promise((resolve, reject) => {
+  if (window.Razorpay) {
+    resolve();
+    return;
+  }
+
+  const existingScript = document.getElementById('razorpay-checkout-script') as HTMLScriptElement | null;
+  if (existingScript) {
+    existingScript.addEventListener('load', () => resolve(), { once: true });
+    existingScript.addEventListener('error', () => reject(new Error('Razorpay Checkout could not be loaded.')), { once: true });
+    return;
+  }
+
+  const script = document.createElement('script');
+  script.id = 'razorpay-checkout-script';
+  script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+  script.async = true;
+  script.onload = () => resolve();
+  script.onerror = () => reject(new Error('Razorpay Checkout could not be loaded.'));
+  document.body.appendChild(script);
+});

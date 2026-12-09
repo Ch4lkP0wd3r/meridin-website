@@ -1,15 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://meridin.co.in/contact</loc>
-    <lastmod>2026-01-26</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://meridin.co.in/llms.txt</loc>
-    <lastmod>2026-01-27</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.3</priority>
-  </url>
+  <url><loc>https://meridin.co.in/</loc></url>
+  <url><loc>https://meridin.co.in/services</loc></url>
+  <url><loc>https://meridin.co.in/pricing</loc></url>
+  <url><loc>https://meridin.co.in/process</loc></url>
+  <url><loc>https://meridin.co.in/work</loc></url>
+  <url><loc>https://meridin.co.in/about</loc></url>
+  <url><loc>https://meridin.co.in/blog</loc></url>
+  <url><loc>https://meridin.co.in/blog/10-security-holes-in-ai-generated-websites</loc></url>
+  <url><loc>https://meridin.co.in/faq</loc></url>
+  <url><loc>https://meridin.co.in/contact</loc></url>
+  <url><loc>https://meridin.co.in/terms</loc></url>
+  <url><loc>https://meridin.co.in/privacy</loc></url>
+  <url><loc>https://meridin.co.in/refund-policy</loc></url>
+  <url><loc>https://meridin.co.in/cancellation-policy</loc></url>
+  <url><loc>https://meridin.co.in/scope-authorization</loc></url>
+  <url><loc>https://meridin.co.in/responsible-disclosure</loc></url>
 </urlset>

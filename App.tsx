@@ -1,20 +1,9 @@
-
-import React, { useState, useEffect } from 'react';
-import { Navigation } from './components/Navigation';
-import { Hero } from './components/Hero';
-import { HomeSections } from './components/HomeSections';
-import { Pricing } from './components/Pricing';
-import { Services } from './components/Services';
-import { ReconReports } from './components/ReconReports';
-import { Contact } from './components/Contact';
+import React, { useEffect, useState } from 'react';
+import { ContentPage, getPageMetadata } from './components/ContentPages';
 import { Footer } from './components/Footer';
-import { CartDrawer } from './components/CartDrawer';
-import { Marketplace } from './components/Marketplace';
-import { Labs } from './components/Labs';
-import { NotFoundError } from './components/NotFoundError';
-import { VictimSupport } from './components/VictimSupport';
+import { Navigation } from './components/Navigation';
 
-export type Page = 'home' | 'pricing' | 'services' | 'contact' | 'free-report' | 'marketplace' | 'victim-support';
+export type Page = string;
 
 export interface Plan {
   name: string;
@@ -24,123 +13,71 @@ export interface Plan {
   widgetId?: string;
 }
 
-const App: React.FC = () => {
-  const [currentPage, setCurrentPage] = useState<Page>('home');
-  const [cartItems, setCartItems] = useState<Plan[]>([]);
-  const [isCartOpen, setIsCartOpen] = useState(false);
-  // const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
+const setMetaContent = (selector: string, attribute: 'name' | 'property', key: string, content: string) => {
+  let element = document.querySelector<HTMLMetaElement>(selector);
+  if (!element) {
+    element = document.createElement('meta');
+    element.setAttribute(attribute, key);
+    document.head.appendChild(element);
+  }
+  element.content = content;
+};
 
-  // Reveal On Scroll Logic
+const App: React.FC = () => {
+  const [currentPage, setCurrentPage] = useState<Page>(() => window.location.pathname.replace(/\/+$/, '') || '/');
+  const pageMeta = getPageMetadata(currentPage);
+
+  const navigate = (page: Page) => {
+    if (window.location.pathname !== page) {
+      window.history.pushState(null, '', page);
+    }
+    setCurrentPage(page);
+  };
+
   useEffect(() => {
+    const handlePopState = () => setCurrentPage(window.location.pathname.replace(/\/+$/, '') || '/');
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
     const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-revealed');
-        }
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) entry.target.classList.add('is-revealed');
       });
     }, { threshold: 0.1 });
-
-    const revealElements = document.querySelectorAll('.reveal');
-    revealElements.forEach(el => observer.observe(el));
-
+    document.querySelectorAll('.reveal').forEach((element) => observer.observe(element));
     return () => observer.disconnect();
   }, [currentPage]);
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [currentPage]);
-
-  const addToCart = (plan: Plan) => {
-    setCartItems(prev => {
-      // Prevent duplicate plans if it's a monthly subscription
-      if (plan.billingType === 'monthly' && prev.some(item => item.id === plan.id)) {
-        return prev;
-      }
-      return [...prev, plan];
-    });
-    setIsCartOpen(true);
-  };
-
-  const removeFromCart = (id: string, index: number) => {
-    setCartItems(prev => prev.filter((_, i) => i !== index));
-  };
-
-  const renderPage = () => {
-    switch (currentPage) {
-      case 'home':
-        return (
-          <div className="animate-fade">
-            <Hero onNavigate={setCurrentPage} />
-            <HomeSections onNavigate={setCurrentPage} />
-          </div>
-        );
-      case 'pricing':
-        return (
-          <div className="animate-fade">
-            <Pricing onAddToCart={addToCart} />
-          </div>
-        );
-      case 'services':
-        return (
-          <div className="animate-fade">
-            <Services onNavigate={setCurrentPage} />
-          </div>
-        );
-      case 'free-report':
-        return (
-          <div className="animate-fade">
-            <ReconReports />
-          </div>
-        );
-      case 'marketplace':
-        return (
-          <div className="animate-fade">
-            <Marketplace onAddToCart={addToCart} />
-          </div>
-        );
-      case 'contact':
-        return (
-          <div className="animate-fade">
-            <Contact />
-          </div>
-        );
-      case 'victim-support':
-        return (
-          <div className="animate-fade">
-            <VictimSupport />
-          </div>
-        );
-        return <NotFoundError onNavigate={setCurrentPage} />;
-      default:
-        return <NotFoundError onNavigate={setCurrentPage} />;
+    const canonicalUrl = `https://meridin.co.in${currentPage === '/' ? '/' : currentPage}`;
+    document.title = pageMeta.title;
+    setMetaContent('meta[name="description"]', 'name', 'description', pageMeta.description);
+    setMetaContent('meta[property="og:title"]', 'property', 'og:title', pageMeta.title);
+    setMetaContent('meta[property="og:description"]', 'property', 'og:description', pageMeta.description);
+    setMetaContent('meta[property="og:url"]', 'property', 'og:url', canonicalUrl);
+    setMetaContent('meta[property="og:image"]', 'property', 'og:image', 'https://meridin.co.in/meridin-logo.png');
+    setMetaContent('meta[name="twitter:title"]', 'name', 'twitter:title', pageMeta.title);
+    setMetaContent('meta[name="twitter:description"]', 'name', 'twitter:description', pageMeta.description);
+    setMetaContent('meta[name="twitter:image"]', 'name', 'twitter:image', 'https://meridin.co.in/meridin-logo.png');
+    let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement('link');
+      canonical.rel = 'canonical';
+      document.head.appendChild(canonical);
     }
-  };
+    canonical.href = canonicalUrl;
+  }, [currentPage, pageMeta.description, pageMeta.title]);
 
   return (
     <div className="relative bg-[#000000] min-h-screen text-white selection:bg-white selection:text-black">
-      <Navigation
-        currentPage={currentPage}
-        onNavigate={setCurrentPage}
-        cartItemCount={cartItems.length}
-        onOpenCart={() => setIsCartOpen(true)}
-      />
-
+      <Navigation currentPage={currentPage} onNavigate={navigate} />
       <main>
-        {renderPage()}
+        <ContentPage route={currentPage} onNavigate={navigate} />
       </main>
-
-      <CartDrawer
-        isOpen={isCartOpen}
-        onClose={() => setIsCartOpen(false)}
-        items={cartItems}
-        onRemove={removeFromCart}
-        onCheckout={() => {
-          setIsCartOpen(false);
-          setCurrentPage('contact');
-        }}
-      />
-
-      <Footer onNavigate={setCurrentPage} />
+      <Footer onNavigate={navigate} />
     </div>
   );
 };

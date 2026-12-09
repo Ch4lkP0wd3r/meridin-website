@@ -1,0 +1,3 @@
+Contact: mailto:support@meridin.co.in
+Preferred-Languages: en
+Canonical: https://meridin.co.in/.well-known/security.txt

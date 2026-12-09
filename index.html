@@ -1,173 +1,49 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#000000" />
+    <title>Website Security Audits &amp; Hardening | Meridin &amp; Co.</title>
+    <meta name="description" content="Practical website security audits and hardening for startups, freelancers and AI-built websites." />
+    <link rel="canonical" href="https://meridin.co.in/" />
+    <link rel="icon" type="image/png" href="/meridin-logo.png" />
 
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Website Security Audits &amp; Hardening | Meridin &amp; Co." />
+    <meta property="og:description" content="Practical website security audits and hardening for startups, freelancers and AI-built websites." />
+    <meta property="og:url" content="https://meridin.co.in/" />
+    <meta property="og:site_name" content="Meridin &amp; Co." />
+    <meta property="og:image" content="https://meridin.co.in/meridin-logo.png" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Website Security Audits &amp; Hardening | Meridin &amp; Co." />
+    <meta name="twitter:description" content="Practical website security audits and hardening for startups, freelancers and AI-built websites." />
+    <meta name="twitter:image" content="https://meridin.co.in/meridin-logo.png" />
 
-  <!-- Global site tag (gtag.js) - Google Analytics Placeholder -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-YOUR_GA_ID"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag() { dataLayer.push(arguments); }
-    gtag('js', new Date());
-    gtag('config', 'G-YOUR_GA_ID');
-  </script>
-
-  <!-- Technical SEO -->
-  <title>Meridin & Co™ | Global Cybersecurity & Elite Intelligence</title>
-  <link rel="icon" type="image/png" href="https://i.postimg.cc/Bvfb3nW4/logo-no-bg.png" />
-  <meta name="description"
-    content="Meridin & Co™ provides world-class cybersecurity, elite intelligence, and private security audits for high-value organizations and individuals. Global reach, absolute discretion.">
-  <meta name="keywords"
-    content="cyber security, intelligence agency, private security audit, digital footprint, OSINT, infrastructure review, privacy protection, Meridin & Co">
-  <link rel="canonical" href="https://meridin.co.in/" />
-  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
-
-  <!-- Open Graph / Social Media -->
-  <meta property="og:locale" content="en_US" />
-  <meta property="og:type" content="website" />
-  <meta property="og:title" content="Meridin & Co™ | Global Cyber Intelligence" />
-  <meta property="og:description"
-    content="Professional intelligence and security services for the discerning elite. Secure your digital perimeter today." />
-  <meta property="og:url" content="https://meridin.co.in/" />
-  <meta property="og:site_name" content="Meridin & Co™" />
-  <meta property="og:image" content="https://i.postimg.cc/Bvfb3nW4/logo-no-bg.png" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-
-  <!-- Twitter -->
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:site" content="@MeridinCo" />
-  <meta name="twitter:title" content="Meridin & Co™ | Global Cyber Intelligence" />
-  <meta name="twitter:description"
-    content="Professional security services for high-net-worth organizations and individuals." />
-  <meta name="twitter:image" content="https://i.postimg.cc/Bvfb3nW4/logo-no-bg.png" />
-
-  <!-- Structured Data (JSON-LD) -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    "name": "Meridin & Co™",
-    "url": "https://meridin.co.in/",
-    "logo": "https://i.postimg.cc/Bvfb3nW4/logo-no-bg.png",
-    "description": "Premium cyber intelligence and digital security consultancy.",
-    "contactPoint": {
-      "@type": "ContactPoint",
-      "email": "support@meridin.co.in",
-      "contactType": "customer support"
-    },
-    "sameAs": [
-      "https://twitter.com/MeridinCo",
-      "https://linkedin.com/company/meridin-co"
-    ]
-  }
-  </script>
-
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "Service",
-    "serviceType": "Cyber Intelligence",
-    "provider": {
-      "@type": "Organization",
-      "name": "Meridin & Co™"
-    },
-    "areaServed": "Global",
-    "description": "Professional security audits, digital footprint analysis, and infrastructure monitoring."
-  }
-  </script>
-
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600;700;800&display=swap&display=swap"
-    rel="stylesheet">
-  <link rel="stylesheet" href="/index.css">
-  <script type="importmap">
-    {
-      "imports": {
-        "@google/genai": "https://esm.sh/@google/genai@^1.38.0",
-        "react/": "https://esm.sh/react@^19.2.3/",
-        "react": "https://esm.sh/react@^19.2.3",
-        "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
-        "maxelpay-js": "https://esm.sh/maxelpay-js"
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "ProfessionalService",
+        "name": "Meridin & Co.",
+        "url": "https://meridin.co.in/",
+        "logo": "https://meridin.co.in/meridin-logo.png",
+        "description": "Website security audits and hardening for startups, freelancers and AI-built websites.",
+        "email": "support@meridin.co.in",
+        "areaServed": "Worldwide",
+        "serviceType": ["Website security audit", "Website hardening", "Personal digital privacy checkup"]
       }
-    }
     </script>
-</head>
 
-<body>
-  <div id="root">
-    <!-- Authority Fallback & Semantic SEO Layer (Hiddens from View, Visible to Crawlers) -->
-    <main
-      style="position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border-width: 0;">
-      <header>
-        <h1>Global Cybersecurity Consultancy & Intelligence Solutions | Meridin & Co™</h1>
-        <p>Providing world-class cybersecurity, private infrastructure reviews, and specialized digital protection
-          for high-value organizations and individuals. Meridin & Co™ operates at the apex of technical security and
-          absolute discretion.</p>
-      </header>
-
-      <article>
-        <section>
-          <h2>Elite Intelligence & Tactical Oversight</h2>
-          <p>At Meridin & Co™, our mission is to redefine the perimeter of digital safety. Founded on the principles of
-            absolute confidentiality and technical precision, we partner with the world’s most discerning leaders—from
-            high-net-worth individuals to global corporate executives—to shield their most valuable assets. In an era of
-            ubiquitous exposure, we provide a sophisticated shield that transforms digital security from a standard
-            requirement into a fundamental tactical advantage.</p>
-        </section>
-
-        <section>
-          <h2>Core Intelligence Capabilities</h2>
-          <ul>
-            <li>
-              <strong>Proactive Risk Mitigation & OSINT:</strong> We utilize advanced Open Source Intelligence (OSINT)
-              and deep-spectrum reconnaissance to identify early-stage threat vectors. Our continuous monitoring systems
-              scan for exposures across public and private databases, ensuring threat neutralization before deployment.
-            </li>
-            <li>
-              <strong>High-Assurance Infrastructure Audits:</strong> Our technical team performs deep-dive vulnerability
-              assessments and penetration testing (VAPT) tailored for private networks. We implement zero-trust
-              architectures and cryptographic standards that meet the requirements of enterprise-level threat
-              environments.
-            </li>
-            <li>
-              <strong>Executive Privacy Engineering:</strong> We specialize in decoupling digital identities from
-              physical assets. Our bespoke privacy overhauls include strategic identity obfuscation, secure
-              communication protocol deployment, and holistic digital footprint reduction.
-            </li>
-          </ul>
-        </section>
-
-        <section>
-          <h2>Methodology & Global Engagement</h2>
-          <p>We believe that true security is invisible. Every engagement begins with a zero-knowledge assessment,
-            ensuring that your data remains yours throughout the lifecycle of our partnership. Our rapid-response teams
-            are strategically distributed across global time zones to provide 24/7/365 coverage for critical incident
-            mitigation and infrastructure defense.</p>
-          <p>Meridin & Co™ operates exclusively via secure digital channels. To maintain absolute client anonymity and
-            operational security, all financial settlements and service commissions are transacted using established
-            cryptographic protocols, including Bitcoin (BTC), Monero (XMR), and Ethereum (ETH).</p>
-        </section>
-
-        <section>
-          <h2>Connect with the Perimeter</h2>
-          <p>Our solutions cater specifically to Fintech founders, freelance professionals, private equity groups, and
-            sovereign entities. Whether you require a one-time deep-spectrum audit or continuous monthly intelligence
-            support, Meridin & Co™ is your authoritative partner in the digital frontier.</p>
-          <p>For professional inquiries and sensitive intelligence requests, contact our support tier at
-            <strong>support@meridin.co.in</strong>. Secure your digital legacy and establish your perimeter today.
-          </p>
-        </section>
-      </article>
-    </main>
-  </div>
-  <div class="noise-overlay"></div>
-  <script type="module" src="/index.tsx"></script>
-</body>
-
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&amp;family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet" />
+    <script defer data-domain="meridin.co.in" src="https://plausible.io/js/script.js"></script>
+    <link rel="stylesheet" href="/index.css" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <div class="noise-overlay" aria-hidden="true"></div>
+    <script type="module" src="/index.tsx"></script>
+  </body>
 </html>
