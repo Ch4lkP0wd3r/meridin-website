@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "node api-server.js",
-    "build": "vite build",
+    "build": "vite build && node scripts/prerender-policy-pages.js",
     "preview": "node api-server.js --production",
     "start": "node api-server.js --production"
   },

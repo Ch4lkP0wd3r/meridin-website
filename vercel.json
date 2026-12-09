@@ -1,8 +1,9 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
-    { "source": "/terms", "destination": "/" },
-    { "source": "/privacy", "destination": "/" },
-    { "source": "/refund-policy", "destination": "/" },
-    { "source": "/cancellation-policy", "destination": "/" }
+    { "source": "/terms", "destination": "/terms.html" },
+    { "source": "/privacy", "destination": "/privacy.html" },
+    { "source": "/refund-policy", "destination": "/refund-policy.html" },
+    { "source": "/cancellation-policy", "destination": "/cancellation-policy.html" }
   ]
 }
