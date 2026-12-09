@@ -16,6 +16,17 @@ const port = Number(process.env.PORT) || 6767;
 app.disable('x-powered-by');
 app.use(express.json({ limit: '10kb' }));
 
+app.get('/api/geo', (req, res) => {
+  const countryCode = req.get('x-vercel-ip-country')?.trim().toUpperCase();
+  res.set('Cache-Control', 'private, no-store');
+
+  if (!countryCode || !/^[A-Z]{2}$/.test(countryCode)) {
+    return res.status(503).json({ error: 'Could not determine visitor country.' });
+  }
+
+  return res.json({ countryCode });
+});
+
 let razorpay;
 const getRazorpay = () => {
   const keyId = process.env.RAZORPAY_KEY_ID?.trim();

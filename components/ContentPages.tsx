@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Page } from '../App';
 import { pricingPlans, privacyCheckupPrice } from '../siteContent';
 import { POLICY_CONTACT, POLICY_PAGES, PolicyPage } from './PolicyPages';
@@ -9,12 +9,62 @@ interface ContentPageProps {
   onNavigate: (page: Page) => void;
 }
 
+type PricingRegion = 'loading' | 'india' | 'international' | 'unavailable';
+
+interface RegionalContentPageProps extends ContentPageProps {
+  pricingRegion: PricingRegion;
+}
+
 interface PageMeta {
   title: string;
   description: string;
 }
 
 const articlePath = '/blog/10-security-holes-in-ai-generated-websites';
+
+const isGeoResponse = (value: unknown): value is { countryCode: string } =>
+  typeof value === 'object' &&
+  value !== null &&
+  'countryCode' in value &&
+  typeof value.countryCode === 'string';
+
+const usePricingRegion = (): PricingRegion => {
+  const [pricingRegion, setPricingRegion] = useState<PricingRegion>('loading');
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const detectCountry = async () => {
+      try {
+        const response = await fetch('/api/geo', { cache: 'no-store', signal: controller.signal });
+        if (!response.ok) {
+          throw new Error(`Country lookup failed with status ${response.status}.`);
+        }
+
+        const result: unknown = await response.json();
+        if (!isGeoResponse(result) || !/^[A-Z]{2}$/.test(result.countryCode)) {
+          throw new Error('Country lookup returned an invalid country code.');
+        }
+
+        setPricingRegion(result.countryCode === 'IN' ? 'india' : 'international');
+      } catch (error) {
+        if (controller.signal.aborted) return;
+        console.error('Could not determine visitor country for pricing:', error);
+        setPricingRegion('unavailable');
+      }
+    };
+
+    void detectCountry();
+    return () => controller.abort();
+  }, []);
+
+  return pricingRegion;
+};
+
+const getRegionalPrice = (indiaPrice: string, internationalPrice: string, region: PricingRegion) => {
+  if (region === 'india') return indiaPrice;
+  if (region === 'international') return internationalPrice;
+  return region === 'loading' ? 'Detecting your location...' : 'Contact us to confirm pricing';
+};
 
 const metadata: Record<string, PageMeta> = {
   '/': { title: 'Website Security Audits & Hardening | Meridin & Co.', description: 'Practical website security audits and hardening for startups, freelancers and AI-built websites.' },
@@ -79,7 +129,7 @@ const PageShell: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   </div>
 );
 
-const HomePage: React.FC<ContentPageProps> = ({ onNavigate }) => (
+const HomePage: React.FC<RegionalContentPageProps> = ({ onNavigate, pricingRegion }) => (
   <>
     <section className="relative min-h-[88svh] flex items-center justify-center text-center px-5 pt-28 pb-20 bg-black overflow-hidden">
       <div className="absolute inset-0 pointer-events-none">
@@ -142,7 +192,12 @@ const HomePage: React.FC<ContentPageProps> = ({ onNavigate }) => (
       </section>
 
       <section className="mb-20 md:mb-28 p-7 md:p-10 border border-white/10 rounded-3xl bg-white/[0.02] flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-        <div><p className="text-[9px] uppercase tracking-[0.3em] text-zinc-500 mb-2">Straightforward starting prices</p><p className="font-serif-luxury text-3xl md:text-4xl">Audits from {pricingPlans[0].india}</p></div>
+        <div>
+          <p className="text-[9px] uppercase tracking-[0.3em] text-zinc-500 mb-2">Straightforward starting prices</p>
+          <p className="font-serif-luxury text-3xl md:text-4xl">
+            Audits from {getRegionalPrice(pricingPlans[0].india, pricingPlans[0].international, pricingRegion)}
+          </p>
+        </div>
         <LinkButton path="/pricing" onNavigate={onNavigate} secondary>Explore pricing</LinkButton>
       </section>
 
@@ -209,28 +264,51 @@ const ServicesPage: React.FC<ContentPageProps> = ({ onNavigate }) => (
   </PageShell>
 );
 
-const PricingPage: React.FC<ContentPageProps> = ({ onNavigate }) => (
+const PricingPage: React.FC<RegionalContentPageProps> = ({ onNavigate, pricingRegion }) => (
   <PageShell>
     <PageIntro eyebrow="Transparent starting prices" title="Know the cost before we start." description="Choose a starting point for your website or privacy work. We confirm exact scope, price and timeline in writing before testing begins." />
+    <p
+      role={pricingRegion === 'unavailable' ? 'alert' : 'status'}
+      className="text-sm text-zinc-400 mb-6"
+    >
+      {pricingRegion === 'loading' && 'Detecting your country to show the correct currency...'}
+      {pricingRegion === 'india' && 'Showing prices in INR for visitors in India.'}
+      {pricingRegion === 'international' && 'Showing prices in USD for visitors outside India.'}
+      {pricingRegion === 'unavailable' && (
+        <>We could not detect your country. Please <a href="/contact" onClick={(event) => { event.preventDefault(); onNavigate('/contact'); }} className="text-white underline">contact us</a> to confirm pricing.</>
+      )}
+    </p>
     <div className="grid md:grid-cols-2 gap-5">
       {pricingPlans.map((plan) => (
         <article key={plan.id} className="price-card p-7 md:p-9 flex flex-col">
           <p className="text-[9px] font-bold uppercase tracking-[0.3em] text-zinc-500 mb-3">Website security</p>
           <h2 className="font-serif-luxury text-2xl md:text-3xl text-white">{plan.name}</h2>
           <p className="text-sm text-zinc-400 mt-3 min-h-10">{plan.summary}</p>
-          <div className="grid grid-cols-2 gap-4 border-y border-white/5 py-5 my-6">
-            <div><p className="text-[8px] uppercase tracking-widest text-zinc-600 mb-1">India</p><p className="text-white font-medium">{plan.india}</p></div>
-            <div><p className="text-[8px] uppercase tracking-widest text-zinc-600 mb-1">International</p><p className="text-white font-medium">{plan.international}</p></div>
+          <div className="border-y border-white/5 py-5 my-6">
+            <p className="text-[8px] uppercase tracking-widest text-zinc-600 mb-1">
+              {pricingRegion === 'india' ? 'India · INR' : pricingRegion === 'international' ? 'International · USD' : 'Local price'}
+            </p>
+            <p className="text-white font-medium">
+              {getRegionalPrice(plan.india, plan.international, pricingRegion)}
+            </p>
           </div>
           <ul className="space-y-3 text-sm text-zinc-300 mb-6">{plan.includes.map((item) => <li key={item} className="flex gap-3"><span className="text-zinc-500">✓</span>{item}</li>)}</ul>
           <p className="text-[10px] text-zinc-500 uppercase tracking-widest mt-auto">Typical timeline: {plan.timeline}</p>
-          {plan.checkoutDepositPaise !== null ? (
+          {plan.checkoutDepositPaise !== null && pricingRegion === 'india' ? (
             <div className="mt-6">
               <p className="text-[10px] text-zinc-500 mb-3">
                 50% deposit: ₹{(plan.checkoutDepositPaise / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 })}
               </p>
               <RazorpayCheckout planId={plan.id} />
             </div>
+          ) : plan.checkoutDepositPaise !== null && pricingRegion === 'international' ? (
+            <a href="/contact" onClick={(event) => { event.preventDefault(); onNavigate('/contact'); }} className="mt-6 inline-flex justify-center rounded-full border border-white/15 py-3 text-[9px] font-bold uppercase tracking-[0.2em] text-white hover:bg-white/5">
+              Arrange international payment
+            </a>
+          ) : plan.checkoutDepositPaise !== null ? (
+            <p className="mt-6 text-xs text-zinc-500">
+              {pricingRegion === 'loading' ? 'Payment options will appear after location is detected.' : 'Contact us to confirm pricing and payment options.'}
+            </p>
           ) : (
             <a href="/contact" onClick={(event) => { event.preventDefault(); onNavigate('/contact'); }} className="mt-6 inline-flex justify-center rounded-full border border-white/15 py-3 text-[9px] font-bold uppercase tracking-[0.2em] text-white hover:bg-white/5">
               {plan.id === 'monthly-care' ? 'Request monthly plan' : 'Request a quote'}
@@ -243,7 +321,9 @@ const PricingPage: React.FC<ContentPageProps> = ({ onNavigate }) => (
     <section className="mt-8 price-card p-7 md:p-9">
       <p className="text-[9px] font-bold uppercase tracking-[0.3em] text-zinc-500 mb-3">Personal privacy</p>
       <h2 className="font-serif-luxury text-2xl text-white">Personal Privacy Checkup</h2>
-      <p className="text-sm text-zinc-400 mt-4">India: {privacyCheckupPrice.india} · International: {privacyCheckupPrice.international}, depending on scope.</p>
+      <p className="text-sm text-zinc-400 mt-4">
+        {getRegionalPrice(privacyCheckupPrice.india, privacyCheckupPrice.international, pricingRegion)}, depending on scope.
+      </p>
     </section>
 
     <section className="mt-10 border border-white/5 rounded-3xl p-7 md:p-9 bg-white/[0.02]">
@@ -443,9 +523,14 @@ const FaqPage: React.FC = () => (
   </PageShell>
 );
 
-const ContactPage: React.FC = () => {
+const ContactPage: React.FC<{ pricingRegion: PricingRegion }> = ({ pricingRegion }) => {
   const [emailDraftOpened, setEmailDraftOpened] = useState(false);
   const bookingUrl = import.meta.env.VITE_BOOKING_URL as string | undefined;
+  const budgetOptions = pricingRegion === 'india'
+    ? ['Under ₹10,000', '₹10,000–₹25,000', '₹25,000–₹50,000', 'Above ₹50,000', 'Not sure yet']
+    : pricingRegion === 'international'
+      ? ['Under $150', '$150–$400', '$400–$800', 'Above $800', 'Not sure yet']
+      : ['Not sure yet'];
 
   const submitEnquiry = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -491,7 +576,15 @@ const ContactPage: React.FC = () => {
             <div><label htmlFor="contact-email" className="form-label">Email</label><input id="contact-email" name="email" required type="email" autoComplete="email" className="form-input" /></div>
             <div><label htmlFor="contact-website" className="form-label">Website URL</label><input id="contact-website" name="website" required type="url" placeholder="https://" className="form-input" /></div>
             <div><label htmlFor="contact-need" className="form-label">What do you need?</label><textarea id="contact-need" name="need" required rows={3} className="form-input resize-y" /></div>
-            <div><label htmlFor="contact-budget" className="form-label">Budget range</label><select id="contact-budget" name="budget" required defaultValue="" className="form-input"><option value="" disabled>Select a range</option><option>Under ₹10,000 / $150</option><option>₹10,000–₹25,000 / $150–$400</option><option>₹25,000–₹50,000 / $400–$800</option><option>Above ₹50,000 / $800</option><option>Not sure yet</option></select></div>
+            <div>
+              <label htmlFor="contact-budget" className="form-label">
+                Budget range{pricingRegion === 'india' ? ' (INR)' : pricingRegion === 'international' ? ' (USD)' : ''}
+              </label>
+              <select id="contact-budget" name="budget" required defaultValue="" className="form-input">
+                <option value="" disabled>{pricingRegion === 'loading' ? 'Detecting your location...' : 'Select a range'}</option>
+                {budgetOptions.map((option) => <option key={option}>{option}</option>)}
+              </select>
+            </div>
             <label className="flex items-start gap-3 text-xs text-zinc-400 leading-relaxed"><input name="authorized" required type="checkbox" className="mt-1 accent-white" /><span>I confirm that I own this website or am authorized to request security testing for it.</span></label>
             <button type="submit" className="pill-button w-full py-4">Prepare email enquiry</button>
             {emailDraftOpened && <p role="status" className="text-xs text-zinc-300">If your email app did not open, email <a href="mailto:support@meridin.co.in" className="underline">support@meridin.co.in</a> with your enquiry.</p>}
@@ -538,17 +631,20 @@ const NotFoundPage: React.FC<ContentPageProps> = ({ onNavigate }) => (
 );
 
 export const ContentPage: React.FC<ContentPageProps> = (props) => {
+  const pricingRegion = usePricingRegion();
+  const pageProps = { ...props, pricingRegion };
+
   switch (props.route) {
-    case '/': return <HomePage {...props} />;
-    case '/services': return <ServicesPage {...props} />;
-    case '/pricing': return <PricingPage {...props} />;
-    case '/process': return <ProcessPage {...props} />;
-    case '/work': return <WorkPage {...props} />;
-    case '/about': return <AboutPage {...props} />;
-    case '/blog': return <BlogPage {...props} />;
-    case articlePath: return <ArticlePage {...props} />;
+    case '/': return <HomePage {...pageProps} />;
+    case '/services': return <ServicesPage {...pageProps} />;
+    case '/pricing': return <PricingPage {...pageProps} />;
+    case '/process': return <ProcessPage {...pageProps} />;
+    case '/work': return <WorkPage {...pageProps} />;
+    case '/about': return <AboutPage {...pageProps} />;
+    case '/blog': return <BlogPage {...pageProps} />;
+    case articlePath: return <ArticlePage {...pageProps} />;
     case '/faq': return <FaqPage />;
-    case '/contact': return <ContactPage />;
+    case '/contact': return <ContactPage pricingRegion={pricingRegion} />;
     case '/terms':
     case '/privacy':
     case '/refund-policy':
