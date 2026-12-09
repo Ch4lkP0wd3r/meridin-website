@@ -42,18 +42,17 @@ export const POLICY_PAGES: PolicySummary[] = [
   },
 ];
 
-// Owner details used in the contact box across all four policy pages.
-// Update phone, address, email, and supportHours before submitting links to Razorpay.
+// Business contact details shown on the policy pages.
 export const POLICY_CONTACT = {
   businessName: 'Meridin & Co (sole proprietorship, Udyam registered)',
   proprietor: 'Dhairya Singh Dhaila',
   email: 'support@meridin.co.in',
-  phone: '[Owner to add phone number]',
-  address: '[Owner to add business address]',
+  phone: '+91 92179 63624',
+  phoneHref: 'tel:+919217963624',
   supportHours: 'Monday to Saturday, 10:00 to 18:00 IST',
 };
 
-const LAST_UPDATED = '8 December 2026';
+const LAST_UPDATED = '9 December 2026';
 
 interface PolicySection {
   id: string;
@@ -420,7 +419,7 @@ const buildPrivacySections = (): PolicySection[] => [
           <li>erase your data, where we are not required to keep it;</li>
           <li>withdraw your consent at any time, which does not affect earlier lawful use.</li>
         </ul>
-        <p>To use these rights, write to the email address in the contact box. We will respond within a reasonable time.</p>
+        <p>To use these rights, email us using the contact details below. We will respond within a reasonable time.</p>
       </>
     ),
   },
@@ -446,8 +445,8 @@ const buildPrivacySections = (): PolicySection[] => [
     heading: '12. Grievance contact',
     content: (
       <p>
-        For any complaint about how we handle your data, contact: Dhairya Singh Dhaila, Meridin &amp; Co, using the email and
-        address in the contact box. We will acknowledge your complaint and aim to resolve it within 30 days.
+        For any complaint about how we handle your data, contact Dhairya Singh Dhaila, Meridin &amp; Co, using the email or
+        phone number in the contact details below. We will acknowledge your complaint and aim to resolve it within 30 days.
       </p>
     ),
   },
@@ -535,7 +534,7 @@ const refundSections: PolicySection[] = [
     heading: '8. How to request a refund',
     content: (
       <p>
-        Email the address in the contact box with your name, the email used for payment, the payment reference and the reason
+        Email us using the contact email below with your name, the email used for payment, the payment reference and the reason
         for your request. We will reply within 2 business days.
       </p>
     ),
@@ -568,7 +567,7 @@ const buildCancellationSections = (onNavigate: (page: Page) => void): PolicySect
     heading: '1. Cancelling a project',
     content: (
       <p>
-        You can cancel any project by sending a written request (email is fine) to the address in the contact box. The request
+        You can cancel any project by sending a written request to the contact email below. The request
         takes effect on the day we receive it. How much you are refunded depends on how far the work has progressed, as set out
         in our{' '}
         <PolicyLink path="/refund-policy" onNavigate={onNavigate}>
@@ -652,7 +651,7 @@ const buildCancellationSections = (onNavigate: (page: Page) => void): PolicySect
     id: 'contact',
     heading: '7. Contact',
     content: (
-      <p>For any cancellation or refund question, use the email and phone number in the contact box.</p>
+      <p>For any cancellation or refund question, use the email or phone number in the contact details below.</p>
     ),
   },
 ];
@@ -798,11 +797,14 @@ export const PolicyPage: React.FC<PolicyPageProps> = ({ route, onNavigate }) => 
             </div>
             <div className="flex flex-col sm:flex-row sm:gap-4">
               <dt className="text-zinc-500 sm:w-36 shrink-0">Phone</dt>
-              <dd className="text-zinc-200">{POLICY_CONTACT.phone}</dd>
-            </div>
-            <div className="flex flex-col sm:flex-row sm:gap-4">
-              <dt className="text-zinc-500 sm:w-36 shrink-0">Address</dt>
-              <dd className="text-zinc-200">{POLICY_CONTACT.address}</dd>
+              <dd className="text-zinc-200">
+                <a
+                  href={POLICY_CONTACT.phoneHref}
+                  className="text-white underline underline-offset-4 decoration-white/30 hover:decoration-white"
+                >
+                  {POLICY_CONTACT.phone}
+                </a>
+              </dd>
             </div>
             <div className="flex flex-col sm:flex-row sm:gap-4">
               <dt className="text-zinc-500 sm:w-36 shrink-0">Support hours</dt>

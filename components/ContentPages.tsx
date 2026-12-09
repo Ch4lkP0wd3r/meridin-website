@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Page } from '../App';
 import { pricingPlans, privacyCheckupPrice } from '../siteContent';
-import { POLICY_PAGES, PolicyPage } from './PolicyPages';
+import { POLICY_CONTACT, POLICY_PAGES, PolicyPage } from './PolicyPages';
 import { RazorpayCheckout } from './RazorpayCheckout';
 
 interface ContentPageProps {
@@ -498,7 +498,12 @@ const ContactPage: React.FC = () => {
           </form>
         </section>
       </div>
-      <p className="text-xs text-zinc-500 mt-8">Email: <a href="mailto:support@meridin.co.in" className="text-white hover:underline">support@meridin.co.in</a> · We reply within one business day.</p>
+      <p className="text-xs text-zinc-500 mt-8">
+        Email: <a href={`mailto:${POLICY_CONTACT.email}`} className="text-white hover:underline">{POLICY_CONTACT.email}</a>
+        {' · Phone: '}
+        <a href={POLICY_CONTACT.phoneHref} className="text-white hover:underline">{POLICY_CONTACT.phone}</a>
+        {' · We reply within one business day.'}
+      </p>
     </PageShell>
   );
 };
